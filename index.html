@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Reserva - Biblioteca Escolar</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+      background-color: #f4f4f9;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    h2 { margin-top: 0; color: #333; }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background-color: #0056b3; }
+    .btn-devolution { background-color: #28a745; }
+    .btn-devolution:hover { background-color: #218838; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 5px; }
+    .status {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      color: white;
+    }
+    .available { background-color: #28a745; }
+    .borrowed { background-color: #dc3545; }
+    .log-box {
+      background: #e9ecef;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      color: #495057;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Livro: <span id="book-title">Dom Casmurro</span></h2>
+    <p>Status atual: <span id="book-status" class="status available">Disponível</span></p>
+  </div>
+
+  <div class="card">
+    <h2>Entrar na Fila de Espera</h2>
+    <input type="email" id="student-email" placeholder="Seu e-mail (@escola.com)" required>
+    <button onclick="addToQueue()">Reservar Livro</button>
+  </div>
+
+  <div class="card">
+    <h2>Fila de Espera Atual</h2>
+    <ol id="queue-list">
+      <li><em>Nenhum aluno na fila.</em></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Painel do Bibliotecário</h2>
+    <button class="btn-devolution" onclick="returnBook()">Registrar Devolução de Livro</button>
+    <p>Simulação de E-mail enviado:</p>
+    <div id="email-log" class="log-box">Nenhum e-mail enviado ainda.</div>
+  </div>
+
+  <script>
+    // Dados da aplicação
+    let isAvailable = true;
+    let queue = [];
+
+    // Função para entrar na fila
+    function addToQueue() {
+      const emailInput = document.getElementById('student-email');
+      const email = emailInput.value.trim();
+
+      if (!email.endsWith('@escola.com') && !email.includes('@')) {
+        alert('Por favor, insira um e-mail escolar válido!');
+        return;
+      }
+
+      queue.push(email);
+      emailInput.value = '';
+      
+      // Se o livro está disponível e a fila estava vazia, ele é emprestado ao primeiro
+      if (isAvailable && queue.length === 1) {
+        isAvailable = false;
+      }
+
+      updateUI();
+    }
+
+    // Função para registrar devolução (Bibliotecária)
+    function returnBook() {
+      if (isAvailable && queue.length === 0) {
+        alert('O livro já está disponível na biblioteca.');
+        return;
+      }
+
+      // Remove quem estava com o livro (o primeiro da fila)
+      if (queue.length > 0) {
+        const finishedUser = queue.shift(); // Remove o primeiro da fila
+      }
+
+      // Se ainda houver alguém na fila, envia notificação para o próximo
+      if (queue.length > 0) {
+        const nextInLine = queue[0];
+        sendEmailNotification(nextInLine);
+        isAvailable = false;
+      } else {
+        isAvailable = true;
+        document.getElementById('email-log').innerText = 'Nenhum aluno na fila para notificar.';
+      }
+
+      updateUI();
+    }
+
+    // Simulação do envio do e-mail
+    function sendEmailNotification(email) {
+      const logBox = document.getElementById('email-log');
+      logBox.innerText = `[E-MAIL ENVIADO] Para: ${email} | Mensagem: O livro 'Dom Casmurro' está disponível no balcão! Você tem 24h para retirar.`;
+    }
+
+    // Atualiza a interface gráfica (HTML)
+    function updateUI() {
+      const statusElement = document.getElementById('book-status');
+      const queueListElement = document.getElementById('queue-list');
+
+      // Atualiza Status
+      if (isAvailable) {
+        statusElement.innerText = 'Disponível';
+        statusElement.className = 'status available';
+      } else {
+        statusElement.innerText = 'Emprestado';
+        statusElement.className = 'status borrowed';
+      }
+
+      // Atualiza Fila
+      if (queue.length === 0) {
+        queueListElement.innerHTML = '<li><em>Nenhum aluno na fila.</em></li>';
+      } else {
+        queueListElement.innerHTML = '';
+        queue.forEach((email, index) => {
+          const li = document.createElement('li');
+          li.innerText = index === 0 ? `${email} (Com o livro/Próximo)` : email;
+          queueListElement.appendChild(li);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
